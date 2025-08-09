@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Results Header -->
+<div class="text-center mb-8">
+    <div class="inline-flex items-center space-x-3 bg-green-50 border border-green-200 rounded-full px-6 py-3 mb-4">
+        <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+        <span class="text-green-700 font-semibold">Analysis Complete</span>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-2">
+        Plant Identification Results
+    </h1>
+    <p class="text-gray-600 text-lg">Powered by advanced AI plant recognition technology</p>
+</div>
+
+<!-- Main Results Container -->
+<div class="max-w-6xl mx-auto space-y-8">
+    <!-- Image and Quick Info Card -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden hover-lift">
+        <div class="flex flex-col lg:flex-row">
+            <!-- Image Section -->
+            <div class="lg:w-1/2 relative">
+                <div class="aspect-square bg-gray-50 p-8 flex items-center justify-center">
+                    <img src="{{ filepath }}" alt="Uploaded plant part" class="max-w-full max-h-full object-contain rounded-xl shadow-md">
+                </div>
+                <!-- Image Overlay Info -->
+                <div class="absolute top-4 right-4 bg-white rounded-full px-4 py-2 shadow-lg">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="text-sm font-medium text-gray-700">AI Analyzed</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Info Section -->
+            <div class="lg:w-1/2 p-8 lg:p-12">
+                {% if status == "Cannot be accurately identified" %}
+                    <!-- Unidentified Plant -->
+                    <div class="space-y-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-yellow-700">Unable to Identify</h2>
+                                <p class="text-yellow-600">Analysis inconclusive</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+                            <h3 class="font-semibold text-yellow-800 mb-3 flex items-center space-x-2">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span>Reason</span>
+                            </h3>
+                            <div class="text-yellow-700 leading-relaxed">
+                                <p>{{ reason }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if guesses != 'N/A' %}
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+                            <h3 class="font-semibold text-blue-800 mb-3 flex items-center space-x-2">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                </svg>
+                                <span>Possible Suggestions</span>
+                            </h3>
+                            <div class="text-blue-700 leading-relaxed">
+                                <p>{{ guesses }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <!-- Identified Plant -->
+                    <div class="space-y-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl font-bold text-green-800">Plant Identified!</h2>
+                                <p class="text-green-600">High confidence match found</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Scientific Name -->
+                        <div class="bg-green-50 border border-green-200 rounded-xl p-6">
+                            <h3 class="text-sm font-semibold text-green-700 uppercase tracking-wide mb-2">Scientific Name</h3>
+                            <p class="text-3xl font-bold text-green-800 italic">{{ scientific_name }}</p>
+                        </div>
+                        
+                        <!-- Common Names -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+                            <h3 class="text-sm font-semibold text-blue-700 uppercase tracking-wide mb-2 flex items-center space-x-2">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span>Common Names (India)</span>
+                            </h3>
+                            <p class="text-xl font-semibold text-blue-800">{{ common_names }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Description Section -->
+    {% if status != "Cannot be accurately identified" %}
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 lg:p-12 hover-lift">
+        <div class="flex items-center space-x-3 mb-8">
+            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800">Detailed Information</h2>
+        </div>
+        
+        <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+            <div class="text-gray-700 leading-relaxed">
+                {{ description }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Plant Care Tips -->
+    {% if status != "Cannot be accurately identified" %}
+    <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Care Guidelines -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 hover-lift">
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.017 11.215c0-5.621-3.842-9.168-9.384-9.168v2c3.783 0 6.423 2.632 6.423 6.761.001 2.677-.589 5.185-1.679 7.255l4.679-1.633c.279-.097.492-.308.492-.615v-4.6z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800">Care Guidelines</h3>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                    <svg class="w-5 h-5 text-yellow-500 mt-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2.25a.75.75 0 01.633.33l7.5 11.25a.75.75 0 01-.633 1.17H4.5a.75.75 0 01-.633-1.17L11.367 2.58A.75.75 0 0112 2.25zM12 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0112 6zm0 9a1 1 0 100-2 1 1 0 000 2z"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">Sunlight Requirements</h4>
+                        <p class="text-gray-600 text-sm">Most plants need 6-8 hours of indirect sunlight daily</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <svg class="w-5 h-5 text-blue-500 mt-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M9.375 3a1.875 1.875 0 000 3.75h1.875v4.5H3.375A1.875 1.875 0 011.5 9.375v-1.5C1.5 6.787 2.287 6 3.375 6h5.25zm0 0a1.875 1.875 0 000 3.75h1.875v4.5H3.375A1.875 1.875 0 011.5 9.375v-1.5C1.5 6.787 2.287 6 3.375 6h5.25z"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">Watering Schedule</h4>
+                        <p class="text-gray-600 text-sm">Water when top inch of soil feels dry to touch</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start space-x-3">
+                    <svg class="w-5 h-5 text-green-500 mt-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M21.731 2.269a2.625 2.625 0 00-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 000-3.712zM19.513 8.199l-3.712-3.712-8.4 8.4a5.25 5.25 0 00-1.32 2.214l-.8 2.685a.75.75 0 00.933.933l2.685-.8a5.25 5.25 0 002.214-1.32l8.4-8.4z"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">Soil Requirements</h4>
+                        <p class="text-gray-600 text-sm">Well-draining soil with good organic content</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Plant Facts -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 hover-lift">
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800">Did You Know?</h3>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="bg-blue-50 rounded-lg p-4 border border-blue-100">
+                    <h4 class="font-semibold text-blue-800 mb-2">🌱 Growth Habit</h4>
+                    <p class="text-blue-700 text-sm">Plants adapt their growth patterns based on environmental conditions</p>
+                </div>
+                
+                <div class="bg-green-50 rounded-lg p-4 border border-green-100">
+                    <h4 class="font-semibold text-green-800 mb-2">🌿 Ecological Role</h4>
+                    <p class="text-green-700 text-sm">Every plant plays a vital role in its ecosystem and food web</p>
+                </div>
+                
+                <div class="bg-yellow-50 rounded-lg p-4 border border-yellow-100">
+                    <h4 class="font-semibold text-yellow-800 mb-2">⚕️ Traditional Uses</h4>
+                    <p class="text-yellow-700 text-sm">Many plants have been used in traditional medicine for centuries</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Action Buttons -->
+    <div class="text-center space-y-4">
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <a href="{{ url_for('home') }}" class="inline-flex items-center space-x-2 bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-full font-semibold transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/>
+                </svg>
+                <span>Identify Another Plant</span>
+            </a>
+            
+            {% if g.user %}
+            <a href="{{ url_for('history') }}" class="inline-flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-4 rounded-full font-semibold transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+                </svg>
+                <span>View History</span>
+            </a>
+            {% endif %}
+            
+            <button onclick="shareResults()" class="inline-flex items-center space-x-2 bg-blue-500 hover:bg-blue-600 text-white px-8 py-4 rounded-full font-semibold transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.50-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                </svg>
+                <span>Share Results</span>
+            </button>
+        </div>
+        
+        <!-- Tips for Better Results -->
+        <div class="mt-8 p-6 bg-blue-50 border border-blue-200 rounded-xl">
+            <h3 class="font-semibold text-blue-800 mb-3 flex items-center justify-center space-x-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                <span>Tips for Better Plant Identification</span>
+            </h3>
+            <div class="grid sm:grid-cols-3 gap-4 text-center">
+                <div class="text-blue-700">
+                    <p class="font-medium">📸 Clear Images</p>
+                    <p class="text-sm">Use good lighting and focus</p>
+                </div>
+                <div class="text-blue-700">
+                    <p class="font-medium">🌿 Multiple Angles</p>
+                    <p class="text-sm">Include leaves, flowers, or fruits</p>
+                </div>
+                <div class="text-blue-700">
+                    <p class="font-medium">🔍 Close-up Details</p>
+                    <p class="text-sm">Show distinctive features clearly</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareResults() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'LeafWise Plant Identification Results',
+            text: 'Check out this plant I identified using LeafWise!',
+            url: window.location.href
+        });
+    } else {
+        // Fallback for browsers that don't support Web Share API
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(function() {
+            // Show a temporary notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = 'Link copied to clipboard!';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        });
+    }
+}
+</script>
+
+{% endblock %}
